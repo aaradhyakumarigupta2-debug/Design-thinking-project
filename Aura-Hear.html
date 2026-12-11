@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Aura-Hear | Smart Assistive Audio Companion</title>
+<style>
+:root{--bg-ivory:#f7f5f0;--card-white:#fff;--teal-deep:#134e4a;--teal-mid:#0f766e;--seafoam:#d1fae5;--coral:#e15b44;--amber:#d97706;--green:#15803d;--text-dark:#1e293b;--text-muted:#64748b;--border-light:#e2e8f0;--tab-bg:#eae6dc;--btn-sec:#e2e8f0;--track:#cbd5e1;--radius:16px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg-ivory:#161c1b;--card-white:#212928;--teal-deep:#5eead4;--teal-mid:#2dd4bf;--seafoam:#1d3d39;--text-dark:#e6eeec;--text-muted:#9fb0ad;--border-light:#34403e;--tab-bg:#0f1514;--btn-sec:#34403e;--track:#3d4a48}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+body{background-color:var(--bg-ivory);color:var(--text-dark);display:flex;justify-content:center;padding:20px 14px;min-height:100vh}
+.app-shell{width:100%;max-width:480px}
+.hidden{display:none !important}
+.login-wrapper{margin-top:20px}
+.login-brand{margin-bottom:14px}
+.login-form{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.field-row{grid-template-columns:1fr}}
+.field-group{display:flex;flex-direction:column;gap:5px}
+.field-group label{font-size:.8rem;font-weight:600;color:var(--teal-deep)}
+.field-group input,.chat-input-row input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--track);font-size:.88rem;outline:none;background:var(--card-white);color:var(--text-dark)}
+.field-group input:focus,.chat-input-row input:focus{border-color:var(--teal-mid)}
+.persona-quick{border-top:1px solid var(--border-light);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.persona-pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill-btn{background:var(--seafoam);color:var(--teal-deep);border:1px solid var(--teal-mid);border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:600;cursor:pointer}
+.app-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo-dot{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--teal-deep),var(--coral));flex-shrink:0}
+.brand h1{font-size:1.3rem;color:var(--teal-deep)}
+.subtitle{font-size:.8rem;color:var(--text-muted)}
+.header-actions{display:flex;align-items:center;gap:6px}
+.device-pill{background:var(--seafoam);color:var(--teal-deep);font-size:.72rem;font-weight:600;padding:5px 9px;border-radius:999px;display:flex;gap:5px}
+.logout-btn{background:transparent;border:1px solid var(--track);color:var(--text-muted);font-size:.72rem;font-weight:600;padding:5px 8px;border-radius:8px;cursor:pointer}
+.tab-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--tab-bg);padding:5px;border-radius:12px;margin-bottom:16px}
+.tab-btn{border:none;background:transparent;padding:8px 4px;border-radius:9px;font-size:.76rem;font-weight:600;color:var(--text-muted);cursor:pointer}
+.tab-btn.active{background:var(--card-white);color:var(--teal-deep);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.card{background:var(--card-white);border-radius:var(--radius);padding:20px;margin-bottom:14px;border:1px solid var(--border-light);box-shadow:0 6px 18px rgba(19,78,74,.05)}
+.step-badge{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--teal-mid);background:var(--seafoam);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+h2{font-size:1.15rem;margin-bottom:6px;color:var(--teal-deep)}
+.muted{color:var(--text-muted);font-size:.88rem;line-height:1.45;margin-bottom:14px}
+.small{font-size:.78rem;margin-bottom:0}
+.meter-box,.tracker-box{background:var(--bg-ivory);padding:14px;border-radius:12px;margin-bottom:14px}
+.meter-label,.tracker-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.83rem;margin-bottom:8px}
+.tracker-row span{color:var(--text-muted)}
+.tracker-row strong{color:var(--teal-deep);text-align:right}
+.meter-track{height:10px;background:var(--track);border-radius:999px;overflow:hidden}
+.meter-fill{height:100%;background:var(--teal-mid);transition:width .3s ease,background .3s ease}
+.bud-selector{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.bud-pill{background:var(--bg-ivory);border:2px solid transparent;color:var(--text-dark);padding:9px 10px;border-radius:10px;font-size:.8rem;font-weight:600;cursor:pointer}
+.bud-pill.active{border-color:var(--teal-deep);background:var(--seafoam);color:var(--teal-deep)}
+.btn-row{display:flex;gap:10px}
+.btn{flex:1;border:none;padding:11px 14px;border-radius:12px;font-size:.88rem;font-weight:600;cursor:pointer}
+.btn:disabled{cursor:not-allowed}
+.btn.primary{background:var(--teal-mid);color:#fff}
+.btn.secondary{background:var(--btn-sec);color:var(--text-dark)}
+.btn.success{background:var(--green);color:#fff}
+.btn.warning{background:var(--amber);color:#fff}
+.btn.danger{background:var(--coral);color:#fff}
+.full-width{width:100%}
+.tone-visualizer{height:105px;background:var(--bg-ivory);border-radius:14px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:14px}
+.freq-readout{font-size:1.45rem;font-weight:800;color:var(--teal-deep);z-index:2}
+.pulse-ring{position:absolute;width:70px;height:70px;border-radius:50%;background:rgba(15,118,110,.22)}
+.pulse-ring.playing{animation:pulse .9s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.response-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.eq-chart{display:flex;justify-content:space-between;align-items:flex-end;height:145px;background:var(--bg-ivory);padding:16px 14px 10px;border-radius:12px;margin-bottom:14px}
+.eq-col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+.eq-bar{width:26px;background:linear-gradient(180deg,var(--coral),var(--teal-mid));border-radius:8px 8px 4px 4px}
+.eq-db{font-size:.72rem;font-weight:700;color:var(--teal-deep)}
+.eq-hz{font-size:.72rem;color:var(--text-muted)}
+.alert-box{background:#fef3c7;border-left:4px solid var(--amber);padding:12px;border-radius:8px;font-size:.83rem;color:#78350f;margin-bottom:14px}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.mode-card{background:var(--bg-ivory);border:2px solid transparent;border-radius:12px;padding:12px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.mode-card.active{border-color:var(--teal-deep);background:var(--seafoam)}
+.mode-card strong{font-size:.8rem;color:var(--teal-deep)}
+.mode-card small{font-size:.68rem;color:var(--text-muted)}
+.slider-group{margin-bottom:14px}
+.slider-group label{display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--teal-mid)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.switch{position:relative;width:46px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider-round{position:absolute;inset:0;background:var(--track);border-radius:999px;cursor:pointer;transition:.3s}
+.slider-round::before{content:"";position:absolute;height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+input:checked+.slider-round{background:var(--teal-mid)}
+input:checked+.slider-round::before{transform:translateX(20px)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.contact-card{background:var(--bg-ivory);padding:12px;border-radius:10px;font-size:.8rem;display:flex;flex-direction:column;gap:4px}
+.contact-card span{color:var(--text-muted);font-size:.74rem}
+.contact-card strong{color:var(--teal-deep);word-break:break-word}
+.fall-banner{margin-top:14px;background:#fee2e2;border:1px solid var(--coral);padding:14px;border-radius:12px;color:#7f1d1d}
+.fall-banner h3{font-size:.98rem;margin-bottom:6px}
+.fall-banner p{font-size:.84rem;margin-bottom:10px}
+.share-status{margin-top:10px;font-size:.82rem;color:var(--teal-mid);font-weight:600}
+.chat-messages{height:250px;overflow-y:auto;background:var(--bg-ivory);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.msg{max-width:84%;padding:10px 12px;border-radius:12px;font-size:.85rem;line-height:1.4}
+.msg.bot{background:var(--card-white);border:1px solid var(--border-light);color:var(--text-dark);align-self:flex-start}
+.msg.user{background:var(--teal-mid);color:#fff;align-self:flex-end}
+.quick-prompts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip-btn{background:var(--seafoam);color:var(--teal-deep);border:none;border-radius:999px;padding:5px 10px;font-size:.74rem;font-weight:600;cursor:pointer}
+.chat-input-row{display:flex;gap:8px}
+.chat-input-row input{flex:1}
+.chat-input-row .btn{flex:0 0 auto;padding:10px 16px}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <section id="loginScreen" class="login-wrapper">
+    <div class="card">
+      <div class="brand login-brand">
+        <span class="logo-dot"></span>
+        <div><h1>Aura-Hear</h1><p class="subtitle">Personalized Assistive Audio Companion</p></div>
+      </div>
+      <p class="muted">Enter your details to personalize your EQ profile, relative emergency contact, and Aura-Bot assistant.</p>
+      <form id="loginForm" class="login-form">
+        <div class="field-group">
+          <label for="userNameInput">Your Full Name</label>
+          <input type="text" id="userNameInput" placeholder="e.g., Rajesh Sharma" required />
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label for="relativeNameInput">Relative Name</label>
+            <input type="text" id="relativeNameInput" placeholder="e.g., Aaradhya" required />
+          </div>
+          <div class="field-group">
+            <label for="relativePhoneInput">Relative Emergency No.</label>
+            <input type="tel" id="relativePhoneInput" placeholder="e.g., +91 98765-43210" required />
+          </div>
+        </div>
+        <button type="submit" class="btn primary full-width">Continue to Aura-Hear</button>
+      </form>
+      <div class="persona-quick">
+        <span class="small muted">Or quick-login with a project persona:</span>
+        <div class="persona-pills">
+          <button type="button" class="pill-btn" data-name="Rajesh (85)" data-rel-name="Vikram (Son)" data-rel-phone="+91 98111-22334">Rajesh, 85</button>
+          <button type="button" class="pill-btn" data-name="Kusum (32)" data-rel-name="Rohan (Husband)" data-rel-phone="+91 98222-33445">Kusum, 32</button>
+          <button type="button" class="pill-btn" data-name="Amit (15)" data-rel-name="Sunita (Mother)" data-rel-phone="+91 98333-44556">Amit, 15</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="mainApp" class="hidden">
+    <header class="app-header">
+      <div class="brand">
+        <span class="logo-dot"></span>
+        <div><h1>Aura-Hear</h1><p class="subtitle">Welcome, <strong class="user-name-display">User</strong></p></div>
+      </div>
+      <div class="header-actions">
+        <div class="device-pill"><span>22h</span><span>LE Audio</span></div>
+        <button type="button" class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tuning">1. Tuning</button>
+      <button type="button" class="tab-btn" data-tab="control">2. Sound &amp; EQ</button>
+      <button type="button" class="tab-btn" data-tab="safety">3. Fall &amp; Care</button>
+      <button type="button" class="tab-btn" data-tab="bot">4. Aura-Bot</button>
+    </nav>
+
+    <section id="tab-tuning" class="tab-panel active">
+      <div class="card" id="stepNoiseCheck">
+        <div class="step-badge">Step 1 of 3 • Ambient Check</div>
+        <h2>Hi <span class="user-name-display">User</span>, Let’s Check Room Noise</h2>
+        <p class="muted">Keep background noise below <strong>40 dB</strong> so <span class="user-name-display">User</span>’s hearing calibration is accurate.</p>
+        <div class="meter-box">
+          <div class="meter-label"><span>Room Noise Level</span><strong id="noiseDbValue">34 dB (Quiet — Ready)</strong></div>
+          <div class="meter-track"><div class="meter-fill" id="noiseBar" style="width:34%"></div></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" id="simulateNoiseBtn">Simulate Noisy Room</button>
+          <button type="button" class="btn primary" id="startTestBtn">Start Hearing Test</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="stepToneTest">
+        <div class="step-badge" id="testProgressBadge">Step 2 of 3 • Frequency 1 of 5</div>
+        <h2 id="toneTitle">Testing: 250 Hz</h2>
+        <p class="muted" id="toneDesc">Tap <strong>Play Tone</strong> to listen, then choose whether you heard it.</p>
+        <div class="tone-visualizer">
+          <div class="pulse-ring" id="pulseRing"></div>
+          <span class="freq-readout" id="freqReadout">250 Hz</span>
+        </div>
+        <div class="btn-row"><button type="button" class="btn secondary" id="playToneBtn">Play Tone</button></div>
+        <div class="response-grid">
+          <button type="button" class="btn success" id="heardYesBtn">I Hear It Clearly</button>
+          <button type="button" class="btn warning" id="heardSoftBtn">Faint / Barely</button>
+          <button type="button" class="btn danger" id="heardNoBtn">Did Not Hear</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="stepResult">
+        <div class="step-badge">Step 3 of 3 • Saved to LE Audio Chip</div>
+        <h2><span class="user-name-display">User</span>’s Personalized EQ Curve</h2>
+        <p class="muted">Your custom frequency curve is saved on <span class="user-name-display">User</span>’s device chip for daily use.</p>
+        <div class="eq-chart" id="eqChart"></div>
+        <div id="medicalAlertBox" class="alert-box hidden"><strong>ENT Checkup Recommended for <span class="user-name-display">User</span>:</strong> Multiple frequencies were missed. Please consult an ENT doctor for a medical evaluation.</div>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" id="retakeBtn">Retake Test</button>
+          <button type="button" class="btn primary" id="goControlBtn">Open Daily Controls</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-control" class="tab-panel">
+      <div class="card">
+        <div class="step-badge">Active Profile: <span class="user-name-display">User</span></div>
+        <h2>Environment Sound Presets</h2>
+        <p class="muted">Switch listening modes and fine-tune speech clarity for <span class="user-name-display">User</span>.</p>
+        <div class="mode-grid">
+          <button type="button" class="mode-card active" data-mode="home"><strong>Quiet Home</strong><small>Natural awareness</small></button>
+          <button type="button" class="mode-card" data-mode="cafe"><strong>Noisy Cafe</strong><small>Crowd noise filter</small></button>
+          <button type="button" class="mode-card" data-mode="classroom"><strong>Classroom</strong><small>Forward voice focus</small></button>
+        </div>
+        <div class="slider-group">
+          <label for="speechBoost"><span>Speech Clarity Boost (2 kHz – 8 kHz)</span><strong id="speechBoostVal">+6 dB</strong></label>
+          <input type="range" id="speechBoost" min="0" max="15" value="6" />
+        </div>
+        <div class="slider-group">
+          <label for="noiseReduce"><span>AI Background Noise Suppression</span><strong id="noiseReduceVal">65%</strong></label>
+          <input type="range" id="noiseReduce" min="0" max="100" value="65" />
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-safety" class="tab-panel">
+      <div class="card">
+        <div class="step-badge">Lost Device Finder • BLE Signal</div>
+        <h2>Find <span class="user-name-display">User</span>’s Lost Earbuds</h2>
+        <p class="muted">Locate a misplaced bud using last-seen location, proximity signal strength, or a locating sound.</p>
+        <div class="bud-selector">
+          <button type="button" class="bud-pill active" data-bud="left">Left Bud (In Range)</button>
+          <button type="button" class="bud-pill" data-bud="right">Right Bud (Misplaced)</button>
+        </div>
+        <div class="tracker-box">
+          <div class="tracker-row"><span>Selected Device</span><strong id="trackerBudName">Left Earbud</strong></div>
+          <div class="tracker-row"><span>Last Seen Location</span><strong id="trackerLocation">Living Room Sofa • 2 mins ago</strong></div>
+          <div class="tracker-row"><span>Signal Proximity</span><strong id="trackerProximity">Warm (~4m away)</strong></div>
+          <div class="meter-track"><div class="meter-fill" id="proximityBar" style="width:68%"></div></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" id="scanSignalBtn">Check Closer Signal</button>
+          <button type="button" class="btn primary" id="ringBudBtn">Play Locating Chirp</button>
+        </div>
+        <p class="share-status" id="trackerStatus"></p>
+      </div>
+
+      <div class="card">
+        <div class="step-badge">3-Axis Micro-Accelerometer</div>
+        <h2>Fall Detection for <span class="user-name-display">User</span></h2>
+        <p class="muted">Detects sudden head-level drops and alerts <span class="user-name-display">User</span>’s relative if there is no response.</p>
+        <div class="toggle-row">
+          <div><strong>Automatic Emergency SOS</strong><p class="small muted">Notify relative if no response within 15 seconds</p></div>
+          <label class="switch"><input type="checkbox" id="fallToggle" checked /><span class="slider-round"></span></label>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-card"><span>Emergency Relative</span><strong id="relativeNameDisplay">Aaradhya</strong></div>
+          <div class="contact-card"><span>Relative Emergency No.</span><strong id="relativePhoneDisplay">+91 98765-43210</strong></div>
+        </div>
+        <button type="button" class="btn danger full-width" id="simulateFallBtn">Simulate Fall Detection Alert</button>
+        <p class="share-status" id="fallMsg"></p>
+        <div id="fallAlertBanner" class="fall-banner hidden">
+          <h3>Sudden Fall Detected for <span class="user-name-display">User</span></h3>
+          <p id="fallCountdownText"></p>
+          <button type="button" class="btn secondary" id="cancelFallBtn">I’m Okay — Cancel Alert</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step-badge">Unbundled OTC Tele-Care</div>
+        <h2>Remote Audiologist Fine-Tuning</h2>
+        <p class="muted">Share <span class="user-name-display">User</span>’s saved EQ profile remotely without clinic hardware markups.</p>
+        <button type="button" class="btn primary full-width" id="shareProfileBtn">Export <span class="user-name-display">User</span>’s EQ Profile</button>
+        <p class="share-status" id="shareStatus"></p>
+      </div>
+    </section>
+
+    <section id="tab-bot" class="tab-panel">
+      <div class="card">
+        <div class="step-badge">Aura-Bot Assistant</div>
+        <h2>Ask Aura-Bot</h2>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-prompts">
+          <button type="button" class="chip-btn" data-q="Where is my lost earbud?">Find lost bud</button>
+          <button type="button" class="chip-btn" data-q="How is my EQ set right now?">My EQ status</button>
+          <button type="button" class="chip-btn" data-q="Who is my emergency relative contact?">Emergency no.</button>
+          <button type="button" class="chip-btn" data-q="How long does the battery last?">Battery life</button>
+        </div>
+        <form id="chatForm" class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Ask about lost buds, EQ, emergency no., or battery..." required />
+          <button type="submit" class="btn primary">Send</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  const FREQUENCIES = [
+    { hz: 250, label: "250 Hz", desc: "Low vocal warmth and vowel tones" },
+    { hz: 500, label: "500 Hz", desc: "Everyday conversational base" },
+    { hz: 1000, label: "1,000 Hz", desc: "Core mid-range speech clarity" },
+    { hz: 4000, label: "4,000 Hz", desc: "High consonants (S, F, T)" },
+    { hz: 8000, label: "8,000 Hz", desc: "Crisp upper speech articulation" }
+  ];
+  const MODE_PRESETS = {
+    home: { label: "Quiet Home", speech: 6, noise: 40 },
+    cafe: { label: "Noisy Cafe", speech: 11, noise: 85 },
+    classroom: { label: "Classroom", speech: 13, noise: 75 }
+  };
+  const BUDS_DATA = {
+    left: { name: "Left Earbud", location: "Living Room Sofa • 2 mins ago", proximity: "Warm (~4m away)", strength: 68 },
+    right: { name: "Right Earbud", location: "Study Desk Cushion • 14 mins ago", proximity: "Cold (~11m / Out of close range)", strength: 28 }
+  };
+
+  let currentUser = { name: "Rajesh", relativeName: "Aaradhya", relativePhone: "+91 98765-43210" };
+  let currentStep = 0;
+  let eqGains = [4, 4, 6, 10, 12];
+  let activeMode = "Quiet Home";
+  let selectedBud = "left";
+  let isNoisyRoom = false;
+  let audioCtx = null;
+  let fallTimer = null;
+
+  function applyPersonalization() {
+    document.querySelectorAll(".user-name-display").forEach((el) => { el.textContent = currentUser.name; });
+    document.getElementById("relativeNameDisplay").textContent = currentUser.relativeName;
+    document.getElementById("relativePhoneDisplay").textContent = currentUser.relativePhone;
+    initBotGreeting();
+  }
+  function showMainApp() {
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+    applyPersonalization();
+  }
+  function loginUser(name, relativeName, relativePhone) {
+    currentUser = {
+      name: String(name || "").trim() || "User",
+      relativeName: String(relativeName || "").trim() || "Emergency Contact",
+      relativePhone: String(relativePhone || "").trim() || "+91 98765-43210"
+    };
+    try { localStorage.setItem("auraHearUser", JSON.stringify(currentUser)); } catch (err) {}
+    showMainApp();
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    loginUser(
+      document.getElementById("userNameInput").value,
+      document.getElementById("relativeNameInput").value,
+      document.getElementById("relativePhoneInput").value
+    );
+  });
+  document.querySelectorAll(".pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => loginUser(btn.dataset.name, btn.dataset.relName, btn.dataset.relPhone));
+  });
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    try { localStorage.removeItem("auraHearUser"); } catch (err) {}
+    clearInterval(fallTimer);
+    document.getElementById("fallAlertBanner").classList.add("hidden");
+    document.getElementById("mainApp").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+  });
+
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const tabPanels = document.querySelectorAll(".tab-panel");
+  function switchTab(tabName) {
+    tabBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
+    tabPanels.forEach((panel) => panel.classList.toggle("active", panel.id === "tab-" + tabName));
+  }
+  tabBtns.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+  function playToneFrequency(frequency, durationSec) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && Ctx) audioCtx = new Ctx();
+      if (audioCtx) {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationSec);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + durationSec + 0.04);
+      }
+    } catch (err) {}
+  }
+
+  const noiseDbValue = document.getElementById("noiseDbValue");
+  const noiseBar = document.getElementById("noiseBar");
+  const simulateNoiseBtn = document.getElementById("simulateNoiseBtn");
+  const startTestBtn = document.getElementById("startTestBtn");
+
+  simulateNoiseBtn.addEventListener("click", () => {
+    isNoisyRoom = !isNoisyRoom;
+    if (isNoisyRoom) {
+      noiseDbValue.textContent = "58 dB (Too Loud — Move to Quiet Room)";
+      noiseBar.style.width = "76%";
+      noiseBar.style.background = "#e15b44";
+      startTestBtn.disabled = true;
+      startTestBtn.style.opacity = "0.5";
+      simulateNoiseBtn.textContent = "Reset Quiet Room";
+    } else {
+      noiseDbValue.textContent = "34 dB (Quiet — Ready)";
+      noiseBar.style.width = "34%";
+      noiseBar.style.background = "#0f766e";
+      startTestBtn.disabled = false;
+      startTestBtn.style.opacity = "1";
+      simulateNoiseBtn.textContent = "Simulate Noisy Room";
+    }
+  });
+
+  function playTestTone(frequency) {
+    playToneFrequency(frequency, 0.9);
+    const ring = document.getElementById("pulseRing");
+    ring.classList.remove("playing");
+    void ring.offsetWidth;
+    ring.classList.add("playing");
+    setTimeout(() => ring.classList.remove("playing"), 950);
+  }
+  function loadFrequencyStep() {
+    const item = FREQUENCIES[currentStep];
+    document.getElementById("testProgressBadge").textContent = "Step 2 of 3 • Frequency " + (currentStep + 1) + " of " + FREQUENCIES.length;
+    document.getElementById("toneTitle").textContent = "Testing " + currentUser.name + ": " + item.label;
+    document.getElementById("toneDesc").textContent = item.desc + ". Tap Play Tone, then select what you heard.";
+    document.getElementById("freqReadout").textContent = item.label;
+  }
+  startTestBtn.addEventListener("click", () => {
+    currentStep = 0;
+    eqGains = [];
+    document.getElementById("stepNoiseCheck").classList.add("hidden");
+    document.getElementById("stepToneTest").classList.remove("hidden");
+    loadFrequencyStep();
+    playTestTone(FREQUENCIES[0].hz);
+  });
+  document.getElementById("playToneBtn").addEventListener("click", () => playTestTone(FREQUENCIES[currentStep].hz));
+
+  function recordResponse(gainBoost) {
+    eqGains.push(gainBoost);
+    currentStep += 1;
+    if (currentStep < FREQUENCIES.length) {
+      loadFrequencyStep();
+      playTestTone(FREQUENCIES[currentStep].hz);
+    } else {
+      showEqResults();
+    }
+  }
+  document.getElementById("heardYesBtn").addEventListener("click", () => recordResponse(4));
+  document.getElementById("heardSoftBtn").addEventListener("click", () => recordResponse(12));
+  document.getElementById("heardNoBtn").addEventListener("click", () => recordResponse(20));
+
+  function showEqResults() {
+    document.getElementById("stepToneTest").classList.add("hidden");
+    document.getElementById("stepResult").classList.remove("hidden");
+    const chart = document.getElementById("eqChart");
+    chart.innerHTML = "";
+    eqGains.forEach((db, idx) => {
+      const col = document.createElement("div");
+      col.className = "eq-col";
+      const dbTag = document.createElement("span");
+      dbTag.className = "eq-db";
+      dbTag.textContent = "+" + db + "dB";
+      const bar = document.createElement("div");
+      bar.className = "eq-bar";
+      bar.style.height = db * 4.5 + "px";
+      const hzTag = document.createElement("span");
+      hzTag.className = "eq-hz";
+      hzTag.textContent = FREQUENCIES[idx].label.replace(" Hz", "");
+      col.append(dbTag, bar, hzTag);
+      chart.appendChild(col);
+    });
+    const missedCount = eqGains.filter((db) => db >= 20).length;
+    document.getElementById("medicalAlertBox").classList.toggle("hidden", missedCount < 2);
+  }
+  document.getElementById("retakeBtn").addEventListener("click", () => {
+    document.getElementById("stepResult").classList.add("hidden");
+    document.getElementById("stepNoiseCheck").classList.remove("hidden");
+  });
+  document.getElementById("goControlBtn").addEventListener("click", () => switchTab("control"));
+
+  const speechSlider = document.getElementById("speechBoost");
+  const noiseSlider = document.getElementById("noiseReduce");
+  document.querySelectorAll(".mode-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".mode-card").forEach((c) => c.classList.remove("active"));
+      card.classList.add("active");
+      const preset = MODE_PRESETS[card.dataset.mode] || MODE_PRESETS.home;
+      activeMode = preset.label;
+      speechSlider.value = preset.speech;
+      noiseSlider.value = preset.noise;
+      document.getElementById("speechBoostVal").textContent = "+" + preset.speech + " dB";
+      document.getElementById("noiseReduceVal").textContent = preset.noise + "%";
+    });
+  });
+  speechSlider.addEventListener("input", (e) => { document.getElementById("speechBoostVal").textContent = "+" + e.target.value + " dB"; });
+  noiseSlider.addEventListener("input", (e) => { document.getElementById("noiseReduceVal").textContent = e.target.value + "%"; });
+
+  const trackerBudName = document.getElementById("trackerBudName");
+  const trackerLocation = document.getElementById("trackerLocation");
+  const trackerProximity = document.getElementById("trackerProximity");
+  const proximityBar = document.getElementById("proximityBar");
+  const trackerStatus = document.getElementById("trackerStatus");
+
+  function renderBudTracker() {
+    const bud = BUDS_DATA[selectedBud];
+    trackerBudName.textContent = bud.name;
+    trackerLocation.textContent = bud.location;
+    trackerProximity.textContent = bud.proximity;
+    proximityBar.style.width = bud.strength + "%";
+    proximityBar.style.background = bud.strength >= 75 ? "#15803d" : bud.strength >= 50 ? "#0f766e" : "#d97706";
+  }
+  document.querySelectorAll(".bud-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".bud-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      selectedBud = pill.dataset.bud;
+      trackerStatus.textContent = "";
+      renderBudTracker();
+    });
+  });
+  document.getElementById("scanSignalBtn").addEventListener("click", () => {
+    const bud = BUDS_DATA[selectedBud];
+    if (bud.strength < 90) {
+      bud.strength = Math.min(95, bud.strength + 25);
+      bud.proximity = bud.strength >= 85 ? "Hot (Very Close — <1.5m)" : "Warm (~2.5m away)";
+    } else {
+      bud.strength = 45;
+      bud.proximity = "Warm (~5m away)";
+    }
+    renderBudTracker();
+    trackerStatus.textContent = "Updated BLE RSSI proximity for " + currentUser.name + "’s " + bud.name + ": " + bud.proximity + ".";
+  });
+  document.getElementById("ringBudBtn").addEventListener("click", () => {
+    playToneFrequency(1400, 0.25);
+    setTimeout(() => playToneFrequency(1850, 0.25), 300);
+    const bud = BUDS_DATA[selectedBud];
+    trackerStatus.textContent = "Playing locating chirp on " + currentUser.name + "’s " + bud.name + " (if powered on and within LE Audio range).";
+  });
+
+  const fallBanner = document.getElementById("fallAlertBanner");
+  const fallCountdownText = document.getElementById("fallCountdownText");
+  const fallMsg = document.getElementById("fallMsg");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+  function countdownHtml(seconds) {
+    return "Voice check: “" + esc(currentUser.name) + ", are you okay?” Alerting <strong>" +
+      esc(currentUser.relativeName) + " (" + esc(currentUser.relativePhone) + ")</strong> in <strong>" + seconds + "s</strong>...";
+  }
+
+  document.getElementById("simulateFallBtn").addEventListener("click", () => {
+    if (!document.getElementById("fallToggle").checked) {
+      fallMsg.textContent = "Turn ON Automatic Emergency SOS for " + currentUser.name + " first.";
+      return;
+    }
+    fallMsg.textContent = "";
+    clearInterval(fallTimer);
+    let seconds = 15;
+    fallBanner.classList.remove("hidden");
+    fallCountdownText.innerHTML = countdownHtml(seconds);
+    fallTimer = setInterval(() => {
+      seconds -= 1;
+      if (seconds > 0) {
+        fallCountdownText.innerHTML = countdownHtml(seconds);
+      } else {
+        clearInterval(fallTimer);
+        fallCountdownText.innerHTML = "<strong>SOS Alert Sent</strong> with " + esc(currentUser.name) +
+          "’s location to <strong>" + esc(currentUser.relativeName) + "</strong> at <strong>" + esc(currentUser.relativePhone) + "</strong>.";
+      }
+    }, 1000);
+  });
+  document.getElementById("cancelFallBtn").addEventListener("click", () => {
+    clearInterval(fallTimer);
+    fallBanner.classList.add("hidden");
+  });
+  document.getElementById("shareProfileBtn").addEventListener("click", () => {
+    const summary = eqGains.map((db, i) => FREQUENCIES[i].label + ": +" + db + "dB").join(" | ");
+    document.getElementById("shareStatus").textContent = "Exported " + currentUser.name + "’s EQ Profile (" + summary + ") for remote review.";
+  });
+
+  const chatMessages = document.getElementById("chatMessages");
+  function addChatBubble(text, sender) {
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+    div.textContent = text;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  function initBotGreeting() {
+    chatMessages.innerHTML = "";
+    addChatBubble("Hello " + currentUser.name + "! I am Aura-Bot. Emergency relative: " + currentUser.relativeName + " (" + currentUser.relativePhone + "). Ask me about lost buds, EQ, battery, or clinic cost savings.", "bot");
+  }
+  function generateBotReply(query) {
+    const q = query.toLowerCase();
+    const eqSummary = eqGains.map((db, i) => FREQUENCIES[i].label + " (+" + db + "dB)").join(", ");
+    const bud = BUDS_DATA[selectedBud];
+    if (q.includes("lost") || q.includes("find") || q.includes("track") || q.includes("where") || q.includes("bud")) {
+      return currentUser.name + ", " + bud.name + " was last seen at " + bud.location + " (" + bud.proximity + "). Open Tab 3 (Fall & Care) to check signal strength or play a locating chirp.";
+    }
+    if (q.includes("eq") || q.includes("setting") || q.includes("profile")) {
+      return currentUser.name + ", active mode is " + activeMode + " with EQ curve: " + eqSummary + ".";
+    }
+    if (q.includes("fall") || q.includes("sos") || q.includes("relative") || q.includes("no") || q.includes("number") || q.includes("contact")) {
+      return "If " + currentUser.name + " has a sudden fall and does not cancel within 15 seconds, an alert goes to " + currentUser.relativeName + " at " + currentUser.relativePhone + ".";
+    }
+    if (q.includes("clinic") || q.includes("cost") || q.includes("cheap") || q.includes("doctor") || q.includes("ent")) {
+      return "Aura-Hear unbundles hardware from high clinic markups and custom mold fees using self-tuning and swappable tips, while keeping ENT checkups available for medical ear concerns.";
+    }
+    if (q.includes("battery") || q.includes("charge") || q.includes("hour")) {
+      return "With low-power Bluetooth LE Audio, " + currentUser.name + "’s device targets up to 22 hours of runtime plus extra charges in the pocket case.";
+    }
+    return "I can help " + currentUser.name + " locate a lost bud, check EQ settings, view emergency relative contact (" + currentUser.relativePhone + "), or check battery life.";
+  }
+  document.getElementById("chatForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+    addChatBubble(text, "user");
+    input.value = "";
+    setTimeout(() => addChatBubble(generateBotReply(text), "bot"), 200);
+  });
+  document.querySelectorAll(".chip-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const q = btn.dataset.q;
+      addChatBubble(q, "user");
+      setTimeout(() => addChatBubble(generateBotReply(q), "bot"), 200);
+    });
+  });
+
+  renderBudTracker();
+
+  try {
+    const saved = localStorage.getItem("auraHearUser");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.name && parsed.relativeName && parsed.relativePhone) {
+        currentUser = parsed;
+        showMainApp();
+      }
+    }
+  } catch (err) {}
+})();
+</script>
+</body>
+</html>
